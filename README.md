@@ -149,6 +149,20 @@ npm run preview  # 预览构建产物（默认 http://127.0.0.1:4173）
 | WebSocket测试 | /websocket | 占位 | 需长连接调试环境 |
 | 摩斯电码 | /morse | 实现 | 摩斯电码双向编解码 |
 
+### RF Wireless（5）
+
+| 工具 | 路由 | 状态 | 说明 |
+|---|---|---|---|
+| NR 频点换算 | /rf/arfcn | 实现 | NR-ARFCN ↔ 频率双向，含三段栅格与往返校验 |
+| SSB GSCN 换算 | /rf/gscn | 实现 | GSCN ↔ 同步栅格频点 ↔ NR-ARFCN 三角互转 |
+| SSB 位置关系 | /rf/ssb-position | 实现 | SSB / Point A / CORESET#0 / SIB1 时频位置 |
+| 速率计算 | /rf/rate | 实现 | 按 TBS 流程估算 1 秒吞吐量，含 TDD 配比 |
+| current_usec 时间换算 | /rf/usec | 实现 | ts_nr_vran current_usec（2006 纪元）↔ UTC/北京时间，联动 ephemeris/advacnce |
+
+`/rf/usec` 移植自 `ts_nr_vran/tools/usec_converter/usec_converter.py`：纪元 1136073600，
+`current_usec = (tv_sec − 1136073600) × 1000000 + tv_usec`，支持日志行自动识别
+`current_usec / ephemeris_usec / advacnce_us`，并反推 `NR_NUM_SLOT_PER_SUBFRAME`。
+
 ## 响应式说明
 
 按 Element UI 断点实现，四档宽度实测结果（侧边栏 240px，≥992px 常驻）：

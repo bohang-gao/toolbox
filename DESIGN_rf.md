@@ -6,7 +6,7 @@
 ## 1. 结论
 
 在现有 4 个分区（图片 / 文档 / 其他 / 坐标）之外新增第 5 分区 **RF Wireless**，
-共 4 个工具，全部纯前端计算，不引入 npm 依赖、不调用后端：
+共 5 个工具，全部纯前端计算，不引入 npm 依赖、不调用后端：
 
 | # | 工具 | 路由 | 职责 |
 |---|---|---|---|
@@ -14,6 +14,7 @@
 | 2 | SSB GSCN 换算 | `/rf/gscn` | GSCN ↔ SS_REF ↔ NR-ARFCN 三角互转，含 N/M 反解与栅格偏差 |
 | 3 | SSB 位置关系 | `/rf/ssb-position` | 载波 / Point A / SSB / CORESET#0 / SIB1 的频域与时域位置关系 + 示意图 |
 | 4 | 速率计算 | `/rf/rate` | 按 TS 38.214 TBS 流程估算 1 秒吞吐量，含 TDD 上下行配比与调度次数 |
+| 5 | current_usec 时间换算 | `/rf/usec` | ts_nr_vran current_usec（2006-01-01 纪元）↔ UTC / 北京时间双向换算，联动 ephemeris/advacnce |
 
 ## 2. 依据
 
@@ -152,6 +153,23 @@
 `ratekit.js` 与之配套，`tests/ratekit.test.mjs` 93 项断言：
 MCS 表 1~4 逐表抽查、TBS 量化表 93 项结构与边界、两条 TBS 分支的手算算例、
 FDD/TDD 调度次数、273RB/30kHz/MCS27 的工程基准（417.952 Mbps）。
+
+### 5.5 `/rf/usec` — current_usec 时间换算
+
+移植自 `ts_nr_vran/tools/usec_converter/usec_converter.py`，纯前端。`usekit.js` 配套，
+`tests/usekit.test.mjs` 54 项断言（README 校验样例 + 往返一致 + 非法日期 + 日志解析）。
+
+- **纪元**：`EPOCH = 1136073600`（2006-01-01T00:00:00Z）
+- **双向**：`current_usec = (tv_sec − EPOCH) × 1e6 + tv_usec`；反算 `tv_sec/tv_usec`
+- **① current_usec → 时间**：主显时区（UTC / 北京时间 / UTC-5 / UTC+5:30）实时换算，
+  同时给 UTC、北京、tv_sec / tv_usec、Unix 秒、距纪元天数；「取当前时刻」按钮
+- **日志解析**：粘贴日志行自动抓 `current_usec / ephemeris_usec / advacnce_us`，
+  算 `current − ephemeris`（µs/ms）、`d_sec = (current − ephemeris + advacnce)/1e6`、
+  反推 `NR_NUM_SLOT_PER_SUBFRAME = 4000 / advacnce_us`（500 → 8，μ=3），
+  并按 `current > ephemeris` 给出「应用星历 / break」分支提示
+- **② 时间 → current_usec**：`YYYY-MM-DD HH:MM:SS[.ffffff]`（兼容 nano_log 的 `[..]`），
+  按所选输入时区解释，给 current_usec、C 字面量、UTC、Unix 秒
+- **精度**：全程整数运算（current_usec ≤ 6.6e14 < 2^53），无浮点误差；微秒由整数余数拼接
 
 ## 6. 验收标准
 

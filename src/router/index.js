@@ -98,7 +98,8 @@ const RF_TOOL_COMPONENTS = {
   '/rf/arfcn': () => import('../views/tools/rf/arfcn.vue'),
   '/rf/gscn': () => import('../views/tools/rf/gscn.vue'),
   '/rf/ssb-position': () => import('../views/tools/rf/ssb-position.vue'),
-  '/rf/rate': () => import('../views/tools/rf/rate.vue')
+  '/rf/rate': () => import('../views/tools/rf/rate.vue'),
+  '/rf/usec': () => import('../views/tools/rf/usec.vue')
 }
 Object.assign(TOOL_COMPONENTS, RF_TOOL_COMPONENTS)
 
